@@ -1,0 +1,34 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: report-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:55672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2.0
+          max-interval: 10s
+  datasource:
+    url: jdbc:postgresql://localhost:55432/mod_catalog
+    username: user
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.xml
+app:
+  async:
+    email-delay-ms: 1000
+    pdf-delay-ms: 1000
+    rating-delay-ms: 1000
+    report-timeout-ms: 5000
