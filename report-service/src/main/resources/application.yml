@@ -1,0 +1,11 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: report-service
+app:
+  async:
+    email-delay-ms: 1000
+    pdf-delay-ms: 1000
+    rating-delay-ms: 1000
+    report-timeout-ms: 5000
