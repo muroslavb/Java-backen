@@ -18,6 +18,15 @@ spring:
     show-sql: true
   liquibase:
     change-log: classpath:/db/changelog/db.changelog-master.xml
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
   security:
     oauth2:
       client:
@@ -35,6 +44,10 @@ spring:
         jwt:
           issuer-uri: http://localhost:18080/realms/mod-realm
 app:
+  import:
+    chunk-size: ${CATALOG_IMPORT_CHUNK_SIZE:100}
+    skip-limit: ${CATALOG_IMPORT_SKIP_LIMIT:25}
+    storage-dir: ${CATALOG_IMPORT_STORAGE_DIR:./data/imports}
   catalog:
     grpc:
       enabled: ${CATALOG_GRPC_ENABLED:false}

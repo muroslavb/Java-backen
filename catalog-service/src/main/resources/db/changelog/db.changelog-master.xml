@@ -64,4 +64,7 @@
              GREATEST(COALESCE((SELECT MAX(id) FROM games), 1), 1), true)</sql>
     </changeSet>
 
+    <include file="db.changelog-audit.xml" relativeToChangelogFile="true"/>
+    <include file="db.changelog-batch.xml" relativeToChangelogFile="true"/>
+
 </databaseChangeLog>

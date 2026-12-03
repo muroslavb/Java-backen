@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="catalog-audit-fields-1" author="developer">
+        <addColumn tableName="games">
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="VARCHAR(150)" defaultValue="system"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_by" type="VARCHAR(150)" defaultValue="system"><constraints nullable="false"/></column>
+        </addColumn>
+        <addColumn tableName="modifications">
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="VARCHAR(150)" defaultValue="system"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_by" type="VARCHAR(150)" defaultValue="system"><constraints nullable="false"/></column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="catalog-envers-revision-table-1" author="developer">
+        <createSequence sequenceName="revinfo_seq" startValue="1" incrementBy="1"/>
+        <createTable tableName="revinfo">
+            <column name="rev" type="INTEGER"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="revtstmp" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="username" type="VARCHAR(150)"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="games_aud">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="title" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="created_by" type="VARCHAR(150)"/>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="updated_by" type="VARCHAR(150)"/>
+            <column name="rev" type="INTEGER"><constraints nullable="false" foreignKeyName="fk_games_aud_rev" referencedTableName="revinfo" referencedColumnNames="rev"/></column>
+            <column name="revtype" type="SMALLINT"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="games_aud" columnNames="id, rev" constraintName="pk_games_aud"/>
+
+        <createTable tableName="modifications_aud">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="game_id" type="BIGINT"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="description" type="TEXT"/>
+            <column name="version" type="VARCHAR(50)"/>
+            <column name="author_username" type="VARCHAR(100)"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="created_by" type="VARCHAR(150)"/>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="updated_by" type="VARCHAR(150)"/>
+            <column name="rev" type="INTEGER"><constraints nullable="false" foreignKeyName="fk_modifications_aud_rev" referencedTableName="revinfo" referencedColumnNames="rev"/></column>
+            <column name="revtype" type="SMALLINT"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="modifications_aud" columnNames="id, rev" constraintName="pk_modifications_aud"/>
+    </changeSet>
+
+    <changeSet id="catalog-import-files-and-audit-1" author="developer">
+        <createTable tableName="catalog_import_files">
+            <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="sha256" type="VARCHAR(64)"><constraints nullable="false" unique="true"/></column>
+            <column name="original_filename" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="storage_path" type="VARCHAR(500)"><constraints nullable="false"/></column>
+            <column name="status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="last_job_execution_id" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+            <column name="created_by" type="VARCHAR(150)"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+            <column name="updated_by" type="VARCHAR(150)"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="catalog_import_files_aud">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="sha256" type="VARCHAR(64)"/>
+            <column name="original_filename" type="VARCHAR(255)"/>
+            <column name="storage_path" type="VARCHAR(500)"/>
+            <column name="status" type="VARCHAR(20)"/>
+            <column name="last_job_execution_id" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="created_by" type="VARCHAR(150)"/>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="updated_by" type="VARCHAR(150)"/>
+            <column name="rev" type="INTEGER"><constraints nullable="false" foreignKeyName="fk_import_files_aud_rev" referencedTableName="revinfo" referencedColumnNames="rev"/></column>
+            <column name="revtype" type="SMALLINT"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="catalog_import_files_aud" columnNames="id, rev" constraintName="pk_import_files_aud"/>
+    </changeSet>
+</databaseChangeLog>
