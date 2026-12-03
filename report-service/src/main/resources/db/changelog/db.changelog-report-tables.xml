@@ -59,4 +59,15 @@
         </createTable>
     </changeSet>
 
+    <changeSet id="report-export-documents-1" author="developer">
+        <createTable tableName="generated_report_documents">
+            <column name="idempotency_key" type="VARCHAR(80)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="content" type="BYTEA">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
 </databaseChangeLog>

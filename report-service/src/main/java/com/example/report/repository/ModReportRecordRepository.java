@@ -7,10 +7,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
+import java.util.List;
 
 public interface ModReportRecordRepository extends JpaRepository<ModReportRecord, Long> {
 
     Optional<ModReportRecord> findByModId(Long modId);
+
+    List<ModReportRecord> findAllByOrderByCreatedAtDesc();
 
     @Modifying
     @Query("delete from ModReportRecord r where r.modId = :modId")

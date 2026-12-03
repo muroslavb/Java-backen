@@ -47,12 +47,16 @@ services:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mod_catalog
+      KEYCLOAK_ISSUER_URI: http://localhost:18080/realms/mod-realm
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/mod-realm/protocol/openid-connect/certs
     ports:
       - "8082:8082"
     depends_on:
       rabbitmq:
         condition: service_healthy
       postgres:
+        condition: service_started
+      keycloak:
         condition: service_started
 
   catalog-service:

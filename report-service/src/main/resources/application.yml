@@ -26,7 +26,15 @@ spring:
       ddl-auto: validate
   liquibase:
     change-log: classpath:/db/changelog/db.changelog-master.xml
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:18080/realms/mod-realm}
 app:
+  reporting:
+    zone: ${REPORTING_ZONE:Europe/Kyiv}
+    max-records: ${REPORTING_MAX_RECORDS:5000}
   async:
     email-delay-ms: 1000
     pdf-delay-ms: 1000
