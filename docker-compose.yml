@@ -55,6 +55,43 @@ services:
       postgres:
         condition: service_started
 
+  catalog-service:
+    profiles: ["apps"]
+    build: ./catalog-service
+    container_name: mod-catalog-catalog-service
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mod_catalog
+      CATALOG_GRPC_ENABLED: "true"
+      CATALOG_GRPC_PORT: 9090
+    ports:
+      - "8081:8081"
+      - "9090:9090"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+
+  scheduler-service:
+    profiles: ["apps"]
+    build: ./scheduler-service
+    container_name: mod-catalog-scheduler-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mod_catalog
+      CATALOG_SERVICE_BASE_URL: http://catalog-service:8081
+      CATALOG_GRPC_HOST: catalog-service
+      CATALOG_GRPC_PORT: 9090
+      CATALOG_SERVICE_ADAPTER: ${CATALOG_SERVICE_ADAPTER:-http}
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_started
+      catalog-service:
+        condition: service_started
+
 volumes:
   mod-catalog-pg:
   mod-catalog-rabbit:

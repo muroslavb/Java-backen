@@ -5,6 +5,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.service.invoker.HttpServiceProxyFactory;
+import org.springframework.web.client.support.RestClientAdapter;
+import com.example.scheduler.client.CatalogHttpApi;
 
 import java.time.Duration;
 
@@ -23,5 +26,11 @@ public class RestClientConfig {
                 .baseUrl(baseUrl)
                 .requestFactory(requestFactory)
                 .build();
+    }
+
+    @Bean
+    public CatalogHttpApi catalogHttpApi(RestClient catalogServiceRestClient) {
+        return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(catalogServiceRestClient))
+                .build().createClient(CatalogHttpApi.class);
     }
 }

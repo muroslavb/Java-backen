@@ -27,9 +27,14 @@ spring:
       org.quartz.threadPool.threadCount: 3
 app:
   catalog-service:
-    base-url: http://localhost:8081
-    connect-timeout-ms: 2000
-    read-timeout-ms: 5000
+    base-url: ${CATALOG_SERVICE_BASE_URL:http://localhost:8081}
+    adapter: ${CATALOG_SERVICE_ADAPTER:http}
+    connect-timeout-ms: ${CATALOG_HTTP_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${CATALOG_HTTP_READ_TIMEOUT_MS:5000}
+    grpc:
+      host: ${CATALOG_GRPC_HOST:localhost}
+      port: ${CATALOG_GRPC_PORT:9090}
+      deadline-ms: ${CATALOG_GRPC_DEADLINE_MS:3000}
   scheduler:
     time-zone: Europe/Kyiv
     report-daily-cron: "0 0 2 * * ?"

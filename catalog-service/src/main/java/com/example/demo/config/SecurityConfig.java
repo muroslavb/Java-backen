@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .securityMatcher("/api/**")
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/stats").permitAll()
+                        .requestMatchers("/internal/catalog/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN") // AC 6: Обмеження на рівні FilterChain
                         .anyRequest().authenticated()
                 )
@@ -46,7 +47,7 @@ public class SecurityConfig {
     public SecurityFilterChain uiSecurityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/public/**").permitAll()
+                        .requestMatchers("/", "/public/**", "/internal/catalog/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(Customizer.withDefaults()); // Редирект на сторінку логіну Keycloak

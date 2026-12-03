@@ -1,7 +1,7 @@
 package com.example.scheduler.service;
 
 import com.example.common.dto.CatalogStatsDto;
-import com.example.scheduler.client.CatalogClient;
+import com.example.scheduler.client.CatalogStatsLookup;
 import com.example.scheduler.entity.ModReportSnapshot;
 import com.example.scheduler.repository.ModReportSnapshotRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 public class ModReportSnapshotService {
 
     private final ModReportSnapshotRepository snapshotRepository;
-    private final CatalogClient catalogClient;
+    private final CatalogStatsLookup catalogClient;
     private final Clock clock;
 
     @Transactional

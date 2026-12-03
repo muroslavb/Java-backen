@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package modcatalog.v1;
+
+option java_package = "com.example.common.grpc";
+option java_multiple_files = true;
+option java_outer_classname = "CatalogContract";
+
+service CatalogQueryService {
+  rpc GetStats (Empty) returns (CatalogStats);
+  rpc GetModification (ModificationRequest) returns (Modification);
+  rpc ListModifications (ModificationListRequest) returns (ModificationList);
+}
+
+message Empty {}
+
+message CatalogStats {
+  int64 total_mods = 1;
+  int64 total_games = 2;
+}
+
+message ModificationRequest { int64 id = 1; }
+message ModificationListRequest { int64 game_id = 1; }
+message ModificationList { repeated Modification items = 1; }
+
+message Modification {
+  int64 id = 1;
+  int64 game_id = 2;
+  string name = 3;
+  string description = 4;
+  string version = 5;
+  string author_username = 6;
+}
