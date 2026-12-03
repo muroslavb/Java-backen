@@ -4,9 +4,11 @@ import com.example.demo.annotation.CreateApiEndpoint;
 import com.example.demo.annotation.CurrentAuthor;
 import com.example.common.dto.ModificationDto;
 import com.example.demo.service.ModificationService;
+import com.example.demo.service.IdempotentModificationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +20,7 @@ import java.util.List;
 public class ModificationController {
 
     private final ModificationService service;
+    private final IdempotentModificationService idempotentService;
 
     @GetMapping
     public List<ModificationDto> getAll() {
@@ -42,12 +45,21 @@ public class ModificationController {
 
     @CreateApiEndpoint
     @PreAuthorize("hasRole('AUTHOR')")
-    public ModificationDto create(
+    public ResponseEntity<ModificationDto> create(
             @RequestBody @Valid ModificationDto dto,
+            @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
             @CurrentAuthor String author) {
 
         dto.setAuthorUsername(author);
-        return service.createMod(dto);
+        if (idempotencyKey == null) return ResponseEntity.status(HttpStatus.CREATED).body(service.createMod(dto));
+        if (idempotencyKey.isBlank() || idempotencyKey.length() > 200) {
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Idempotency-Key must contain 1 to 200 characters");
+        }
+        var result = idempotentService.create(author, idempotencyKey, dto);
+        return ResponseEntity.status(result.status())
+                .header("Idempotency-Replayed", Boolean.toString(result.replayed()))
+                .body(result.body());
     }
 
     @DeleteMapping("/{id}")

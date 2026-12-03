@@ -14,4 +14,8 @@ public class CatalogClientExceptionHandler {
     @ExceptionHandler(CatalogUnavailableException.class)
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public String unavailable(CatalogUnavailableException exception) { return exception.getMessage(); }
+
+    @ExceptionHandler(CatalogCircuitOpenException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public String circuitOpen(CatalogCircuitOpenException exception) { return exception.getMessage(); }
 }

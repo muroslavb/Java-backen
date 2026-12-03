@@ -53,6 +53,9 @@ public class CatalogGrpcAdapter {
         try { return action.call(); }
         catch (StatusRuntimeException e) {
             if (e.getStatus().getCode() == Status.Code.NOT_FOUND) throw new CatalogNotFoundException("Catalog item not found");
+            if (e.getStatus().getCode() == Status.Code.UNAVAILABLE || e.getStatus().getCode() == Status.Code.DEADLINE_EXCEEDED) {
+                throw new CatalogTransientException("Catalog gRPC endpoint is unavailable or exceeded its deadline", e);
+            }
             throw new CatalogUnavailableException("Catalog gRPC request failed", e);
         } catch (Exception e) { throw new CatalogUnavailableException("Catalog gRPC request failed", e); }
     }

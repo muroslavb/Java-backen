@@ -84,8 +84,26 @@ services:
       CATALOG_GRPC_HOST: catalog-service
       CATALOG_GRPC_PORT: 9090
       CATALOG_SERVICE_ADAPTER: ${CATALOG_SERVICE_ADAPTER:-http}
+      APP_INSTANCE_ID: scheduler-primary
     ports:
       - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_started
+      catalog-service:
+        condition: service_started
+
+  scheduler-service-replica:
+    profiles: ["scale-demo"]
+    build: ./scheduler-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mod_catalog
+      CATALOG_SERVICE_BASE_URL: http://catalog-service:8081
+      CATALOG_GRPC_HOST: catalog-service
+      CATALOG_GRPC_PORT: 9090
+      CATALOG_SERVICE_ADAPTER: ${CATALOG_SERVICE_ADAPTER:-http}
+      SPRING_QUARTZ_AUTO_STARTUP: "false"
+      APP_INSTANCE_ID: scheduler-replica
     depends_on:
       postgres:
         condition: service_started

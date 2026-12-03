@@ -22,9 +22,10 @@ public class CatalogHttpAdapter {
             return result;
         } catch (HttpStatusCodeException e) {
             if (e.getStatusCode().value() == 404) throw new CatalogNotFoundException("Catalog item not found");
+            if (e.getStatusCode().is5xxServerError()) throw new CatalogTransientException("Catalog returned a server error", e);
             throw new CatalogUnavailableException("Catalog HTTP request failed", e);
         } catch (ResourceAccessException e) {
-            throw new CatalogUnavailableException("Catalog HTTP request timed out or is unavailable", e);
+            throw new CatalogTransientException("Catalog HTTP request timed out or is unavailable", e);
         } catch (CatalogNotFoundException | CatalogUnavailableException e) {
             throw e;
         } catch (Exception e) {

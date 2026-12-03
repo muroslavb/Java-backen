@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import java.util.Locale;
 
 @Component
-public class CatalogAdapterSelector implements CatalogStatsLookup, ModificationLookup, ModificationsLookup {
+public class CatalogAdapterSelector {
     private final CatalogHttpAdapter http;
     private final CatalogGrpcAdapter grpc;
     private final Object selected;
@@ -18,16 +18,13 @@ public class CatalogAdapterSelector implements CatalogStatsLookup, ModificationL
             default -> throw new IllegalArgumentException("Unknown app.catalog-service.adapter: " + adapter + ". Expected http or grpc");
         };
     }
-    public <T> T selected(Class<T> port) { return port.cast(selected); }
-    private CatalogHttpAdapter http() { return selected == http ? http : null; }
-    private CatalogGrpcAdapter grpc() { return selected == grpc ? grpc : null; }
-    @Override public com.example.common.dto.CatalogStatsDto fetchStats() {
-        return http() != null ? http().fetchStats() : grpc().fetchStats();
+    public com.example.common.dto.CatalogStatsDto fetchStats() {
+        return selected == http ? http.fetchStats() : grpc.fetchStats();
     }
-    @Override public com.example.common.dto.ModificationDto fetchModification(long id) {
-        return http() != null ? http().fetchModification(id) : grpc().fetchModification(id);
+    public com.example.common.dto.ModificationDto fetchModification(long id) {
+        return selected == http ? http.fetchModification(id) : grpc.fetchModification(id);
     }
-    @Override public java.util.List<com.example.common.dto.ModificationDto> fetchModifications(long gameId) {
-        return http() != null ? http().fetchModifications(gameId) : grpc().fetchModifications(gameId);
+    public java.util.List<com.example.common.dto.ModificationDto> fetchModifications(long gameId) {
+        return selected == http ? http.fetchModifications(gameId) : grpc.fetchModifications(gameId);
     }
 }

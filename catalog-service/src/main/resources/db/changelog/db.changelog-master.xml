@@ -32,4 +32,36 @@
         </createTable>
     </changeSet>
 
+    <changeSet id="2-idempotency-records" author="developer">
+        <createTable tableName="idempotency_records">
+            <column name="author_username" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="idempotency_key" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="response_status" type="INT"/>
+            <column name="response_mod_id" type="BIGINT"/>
+            <column name="response_game_id" type="BIGINT"/>
+            <column name="response_name" type="VARCHAR(255)"/>
+            <column name="response_description" type="TEXT"/>
+            <column name="response_version" type="VARCHAR(50)"/>
+            <column name="response_author_username" type="VARCHAR(100)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="idempotency_records"
+                       columnNames="author_username, idempotency_key"
+                       constraintName="pk_idempotency_records"/>
+    </changeSet>
+
+    <changeSet id="3-demo-game" author="developer">
+        <sql>INSERT INTO games (id, title, developer)
+             SELECT 1, 'Demo Game', 'Lab 10'
+             WHERE NOT EXISTS (SELECT 1 FROM games WHERE id = 1)</sql>
+        <sql>SELECT setval(pg_get_serial_sequence('games', 'id'),
+             GREATEST(COALESCE((SELECT MAX(id) FROM games), 1), 1), true)</sql>
+    </changeSet>
+
 </databaseChangeLog>

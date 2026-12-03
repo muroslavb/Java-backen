@@ -14,6 +14,7 @@ spring:
   liquibase:
     change-log: classpath:/db/changelog/db.changelog-master.xml
   quartz:
+    auto-startup: ${SPRING_QUARTZ_AUTO_STARTUP:true}
     job-store-type: jdbc
     overwrite-existing-jobs: true
     jdbc:
@@ -26,6 +27,7 @@ spring:
       org.quartz.jobStore.isClustered: false
       org.quartz.threadPool.threadCount: 3
 app:
+  instance-id: ${APP_INSTANCE_ID:${HOSTNAME:local}}
   catalog-service:
     base-url: ${CATALOG_SERVICE_BASE_URL:http://localhost:8081}
     adapter: ${CATALOG_SERVICE_ADAPTER:http}
@@ -40,3 +42,27 @@ app:
     report-daily-cron: "0 0 2 * * ?"
     report-weekly-cron: "0 0 3 ? * MON"
     cleanup-cron: "0 30 3 * * ?"
+    locked-cleanup-delay-ms: ${LOCKED_CLEANUP_DELAY_MS:15000}
+resilience4j:
+  retry:
+    instances:
+      catalog:
+        max-attempts: 3
+        wait-duration: 250ms
+        retry-exceptions:
+          - com.example.scheduler.client.CatalogTransientException
+        ignore-exceptions:
+          - com.example.scheduler.client.CatalogNotFoundException
+  circuitbreaker:
+    instances:
+      catalog:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 6
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        ignore-exceptions:
+          - com.example.scheduler.client.CatalogNotFoundException
+        record-exceptions:
+          - com.example.scheduler.client.CatalogUnavailableException
