@@ -65,6 +65,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mod_catalog
       CATALOG_GRPC_ENABLED: "true"
       CATALOG_GRPC_PORT: 9090
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/mod-realm
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:18080/realms/mod-realm
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/mod-realm/protocol/openid-connect/certs
     ports:
       - "8081:8081"
       - "9090:9090"
@@ -72,6 +75,8 @@ services:
       rabbitmq:
         condition: service_healthy
       postgres:
+        condition: service_started
+      keycloak:
         condition: service_started
 
   scheduler-service:

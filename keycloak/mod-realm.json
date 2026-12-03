@@ -43,7 +43,7 @@
       "firstName": "Author",
       "lastName": "One",
       "email": "author1@example.com",
-      "credentials": [{ "type": "password", "value": "1234", "temporary": false }],
+      "credentials": [{ "type": "password", "value": "c", "temporary": false }],
       "realmRoles": ["user", "AUTHOR"]
     },
     {
