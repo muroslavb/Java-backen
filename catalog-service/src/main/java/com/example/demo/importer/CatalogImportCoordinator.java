@@ -33,7 +33,8 @@ public class CatalogImportCoordinator {
     private final Job importJob;
     @Value("${app.import.storage-dir:./data/imports}") private String storageDirectory;
 
-    public CatalogImportCoordinator(ImportRecordService records, JobLauncher jobLauncher,
+    public CatalogImportCoordinator(ImportRecordService records,
+                                    @Qualifier("catalogImportJobLauncher") JobLauncher jobLauncher,
                                     @Qualifier("catalogModificationImportJob") Job importJob) {
         this.records = records;
         this.jobLauncher = jobLauncher;

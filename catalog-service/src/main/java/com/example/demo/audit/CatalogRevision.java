@@ -19,6 +19,7 @@ public class CatalogRevision {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "catalog_revision_seq")
     @SequenceGenerator(name = "catalog_revision_seq", sequenceName = "revinfo_seq", allocationSize = 1)
     @RevisionNumber
+    @Column(name = "rev", nullable = false)
     private int id;
 
     @RevisionTimestamp
